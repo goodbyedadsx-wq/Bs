@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Study Hub</title>
+<style>
+body {
+  background:#000;
+  color:#0f0;
+  font-family: monospace;
+  text-align:center;
+}
+nav button {
+  padding:10px;
+  margin:5px;
+  cursor:pointer;
+}
+canvas {
+  background:#111;
+  display:block;
+  margin:auto;
+}
+iframe {
+  width:95%;
+  height:420px;
+  border:none;
+}
+input {
+  width:60%;
+  padding:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📘 Study Hub</h1>
+
+<nav>
+  <button onclick="show('pong')">🏓 Pong</button>
+  <button onclick="show('snake')">🐍 Snake</button>
+  <button onclick="show('ttt')">❌⭕ Tic-Tac-Toe</button>
+  <button onclick="show('yt')">📺 YouTube</button>
+</nav>
+
+<!-- PONG -->
+<section id="pong">
+  <p>P1: W/S &nbsp; P2: ↑/↓</p>
+  <canvas id="pongGame" width="600" height="400"></canvas>
+</section>
+
+<!-- SNAKE -->
+<section id="snake" style="display:none">
+  <p>Arrow keys</p>
+  <canvas id="snakeGame" width="400" height="400"></canvas>
+</section>
+
+<!-- TIC TAC TOE -->
+<section id="ttt" style="display:none">
+  <div id="board"></div>
+</section>
+
+<!-- YOUTUBE -->
+<section id="yt" style="display:none">
+  <h2>YouTube Search (API-Free)</h2>
+  <input id="search" placeholder="Search YouTube">
+  <button onclick="ytSearch()">Search</button>
+  <br><br>
+  <iframe id="player"
+    src="https://www.youtube-nocookie.com/embed?listType=search&list=study%20music"
+    allowfullscreen>
+  </iframe>
+</section>
+
+<script>
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+// ---------- PONG ----------
+const pCanvas=document.getElementById("pongGame");
+const p=pCanvas.getContext("2d");
+let p1=160,p2=160,ball={x:300,y:200,vx:4,vy:3},keys={};
+
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function pong(){
+  p.clearRect(0,0,600,400);
+  if(keys.w) p1-=5;
+  if(keys.s) p1+=5;
+  if(keys.ArrowUp) p2-=5;
+  if(keys.ArrowDown) p2+=5;
+  ball.x+=ball.vx; ball.y+=ball.vy;
+  if(ball.y<0||ball.y>390) ball.vy*=-1;
+  if(ball.x<20 && ball.y>p1 && ball.y<p1+80) ball.vx*=-1;
+  if(ball.x>570 && ball.y>p2 && ball.y<p2+80) ball.vx*=-1;
+  p.fillRect(10,p1,10,80);
+  p.fillRect(580,p2,10,80);
+  p.fillRect(ball.x,ball.y,10,10);
+  requestAnimationFrame(pong);
+}
+pong();
+
+// ---------- SNAKE ----------
+const sCanvas=document.getElementById("snakeGame");
+const s=sCanvas.getContext("2d");
+let snake=[{x:10,y:10}],dir={x:1,y:0},food={x:15,y:15};
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp") dir={x:0,y:-1};
+  if(e.key==="ArrowDown") dir={x:0,y:1};
+  if(e.key==="ArrowLeft") dir={x:-1,y:0};
+  if(e.key==="ArrowRight") dir={x:1,y:0};
+});
+
+setInterval(()=>{
+  s.clearRect(0,0,400,400);
+  let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y)
+    food={x:Math.random()*20|0,y:Math.random()*20|0};
+  else snake.pop();
+  s.fillStyle="lime";
+  snake.forEach(p=>s.fillRect(p.x*20,p.y*20,20,20));
+  s.fillStyle="red";
+  s.fillRect(food.x*20,food.y*20,20,20);
+},150);
+
+// ---------- TIC TAC TOE ----------
+const board=document.getElementById("board");
+board.style.display="grid";
+board.style.gridTemplateColumns="repeat(3,100px)";
+let turn="X",cells=Array(9).fill("");
+cells.forEach((_,i)=>{
+  let b=document.createElement("button");
+  b.style.height="100px"; b.style.fontSize="40px";
+  b.onclick=()=>{
+    if(!cells[i]){
+      cells[i]=turn; b.textContent=turn;
+      turn=turn==="X"?"O":"X";
+    }
+  };
+  board.appendChild(b);
+});
+
+// ---------- YOUTUBE SEARCH ----------
+function ytSearch(){
+  let q=document.getElementById("search").value.trim().replace(/ /g,"%20");
+  document.getElementById("player").src=
+    "https://www.youtube-nocookie.com/embed?listType=search&list="+q;
+}
+</script>
+
+</body>
+</html>
